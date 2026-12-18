@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#171b15"><title>العراق 1980 | صراع الحدود V4</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap');
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#171b15;color:#fff;font-family:Cairo,Arial,sans-serif;touch-action:none}canvas{display:block}
+:root{--gold:#d8bd7a;--glass:rgba(14,20,16,.86)}
+#ui{position:fixed;inset:0;pointer-events:none}.panel{background:var(--glass);border:1px solid #d2b66c66;border-radius:12px;box-shadow:0 7px 24px #0006;backdrop-filter:blur(8px)}
+#logo{position:absolute;right:12px;top:12px;padding:9px 14px;min-width:190px}#logo b{font-size:17px;color:var(--gold)}#logo small{display:block;color:#c8c2af;font-size:10px}
+#objective{position:absolute;left:12px;top:12px;padding:10px 14px;width:min(310px,56vw)}#objective b{color:var(--gold);font-size:13px}#objective div{font-size:11px;line-height:1.7;color:#eee}
+#status{position:absolute;right:12px;bottom:12px;padding:9px 13px;font-size:11px;line-height:1.8}
+#gear{position:absolute;left:12px;bottom:12px;padding:9px 13px;font-size:11px;line-height:1.8}
+#toast{position:absolute;left:50%;top:68%;transform:translate(-50%,-50%);padding:8px 14px;color:#f2dfad;font-size:13px;text-shadow:0 2px 5px #000}
+#reticle{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:22px;color:#f1dfae;text-shadow:0 0 8px #000}
+#intro,#cinema,#pause{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;text-align:center;padding:22px;background:radial-gradient(ellipse at center,#343b2a99,#070a08f5)}
+.hero{max-width:720px}.eyebrow{font-size:11px;letter-spacing:3px;color:var(--gold)}h1{font-size:clamp(35px,7vw,66px);line-height:1.12;color:#eee2c2;margin:12px 0;text-shadow:0 5px 25px #000}.hero p{color:#d5d1c4;line-height:1.9}.btn{pointer-events:auto;border:1px solid #e2c77e;background:#92713d;color:white;padding:10px 22px;border-radius:7px;font:700 14px Cairo;margin:5px;cursor:pointer}.btn.alt{background:#273328;border-color:#718064}
+#cinema{display:none;background:linear-gradient(0deg,#000e,#0004)}#dialogue{font-size:clamp(18px,3vw,29px);line-height:1.9;max-width:900px;text-shadow:0 3px 12px #000}
+.overlayPanel{display:none;position:fixed;inset:0;z-index:22;align-items:center;justify-content:center;background:#050806ef;padding:16px;pointer-events:auto}.overlayPanel .menu{max-height:88vh;overflow:auto}.overlayPanel label{display:block;margin-top:12px;color:var(--gold)}#mapButtons{display:grid;grid-template-columns:1fr 1fr;gap:7px}.overlayPanel p{font-size:12px;color:#ddd;line-height:1.8}#pause{display:none;background:#050806dd}.menu{width:min(420px,95vw);padding:25px;background:#151c16;border:1px solid #b89b5a;border-radius:14px}
+#touch{display:none;position:fixed;z-index:8;bottom:max(12px,env(safe-area-inset-bottom));left:12px;right:12px;align-items:end;justify-content:space-between;pointer-events:none}
+#stick{width:124px;height:124px;border:2px solid #ffffff70;border-radius:50%;background:#1520169c;position:relative;pointer-events:auto;touch-action:none}
+#nub{position:absolute;width:48px;height:48px;left:36px;top:36px;border-radius:50%;background:#d8bd7aaa;border:1px solid #fff8}
+#buttons{display:grid;grid-template-columns:repeat(2,58px);gap:8px;pointer-events:auto}
+.act{width:58px;height:58px;border-radius:50%;background:#1d2a20dd;border:1px solid #d8bd7a;color:#fff;font:700 10px Cairo;touch-action:none}
+#mobileHint{display:none;position:fixed;z-index:7;left:50%;bottom:145px;transform:translateX(-50%);font-size:10px;color:#fff;background:#0008;padding:5px 9px;border-radius:9px;white-space:nowrap}
+@media(pointer:coarse),(max-width:800px){#touch{display:flex}#mobileHint{display:block}#status{bottom:145px}#gear{bottom:145px}#objective{top:86px}#logo{top:8px}}
+</style></head><body>
+<div id="ui">
+<div id="logo" class="panel"><b>العراق 1980</b><small>صراع الحدود · النسخة السينمائية V4</small></div>
+<div id="objective" class="panel"><b id="missionName">الفصل الأول: صباح في البصرة</b><div id="missionText">تحدث مع الرقيب ناصر في ساحة المعسكر.</div></div>
+<div id="status" class="panel">الموقع: <span id="place">معسكر البصرة</span><br>الحالة: <span id="state">جاهز</span><br>الحفظ: <span id="saved">تلقائي</span></div>
+<div id="gear" class="panel">السلاح: بندقية تدريبية<br>الذخيرة: <span id="ammo">12 / 48</span><br>المركبة: <span id="vehicle">على الأقدام</span></div>
+<div id="toast"></div><div id="reticle">＋</div>
+</div>
+<div id="mobileHint">حرّك العصا للمشي · اسحب الشاشة لتدوير الكاميرا</div>
+<div id="touch"><div id="stick"><div id="nub"></div></div><div id="buttons"><button class="act" id="fire">إطلاق</button><button class="act" id="use">تفاعل</button><button class="act" id="reload">تلقيم</button><button class="act" id="sprint">ركض</button></div></div>
+<div id="intro"><div class="hero"><div class="eyebrow">تجربة عالم مفتوح · جنوب العراق · 1980</div><h1>العراق 1980<br>صراع الحدود</h1><p>نسخة مطورة بخريطة واسعة مستوحاة من البصرة القديمة: شط العرب، النخيل، الأسواق، البيوت ذات الشناشيل، المعسكر والطرق الترابية. أنجز سلسلة مهام قصصية واكتشف المدينة.</p><button class="btn" id="newGame">بدء قصة جديدة</button><button class="btn alt" id="continue">متابعة الحفظ</button><p style="font-size:10px;color:#aaa">تعمل على المتصفح والهواتف اللمسية وأجهزة التحكم المتوافقة.</p></div></div>
+<div id="cinema"><div><div class="eyebrow">مشهد سينمائي</div><div id="dialogue"></div><button class="btn" id="nextLine">متابعة</button></div></div>
+<div id="mapPanel" class="overlayPanel"><div class="menu"><h2>خريطة المناطق</h2><p>انتقال بين مناطق تمثيلية مستوحاة من محافظات العراق.</p><div id="mapButtons"></div><button class="btn alt" id="closeMap">رجوع</button></div></div><div id="settingsPanel" class="overlayPanel"><div class="menu"><h2>إعدادات الرسوم</h2><label>جودة العرض</label><div><button class="btn alt quality" data-quality="low">اقتصادي</button><button class="btn alt quality" data-quality="medium">متوازن</button><button class="btn alt quality" data-quality="high">عالٍ</button><button class="btn alt quality" data-quality="ultra">فائق</button></div><label>مجال الرؤية</label><input id="fov" type="range" min="50" max="85" value="64" style="width:100%"><p id="qualityInfo">متوازن</p><button class="btn alt" id="closeSettings">رجوع</button></div></div><div id="pause"><div class="menu"><div class="eyebrow">القائمة الرئيسية</div><h2>اللعبة متوقفة</h2><button class="btn" id="resume">متابعة</button><button class="btn alt" id="save">حفظ الآن</button><button class="btn alt" id="openMap">خريطة المحافظات</button><button class="btn alt" id="openSettings">الإعدادات الرسومية</button><button class="btn alt" id="restart">إعادة القصة</button></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const $=id=>document.getElementById(id);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xb9a783);scene.fog=new THREE.FogExp2(0xb9a783,.00155);
+const camera=new THREE.PerspectiveCamera(64,innerWidth/innerHeight,.1,1200);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe8dcc0,0x514a3a,2.1));
+const sun=new THREE.DirectionalLight(0xffdfb1,3.1);sun.position.set(-160,180,100);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-240;sun.shadow.camera.right=240;sun.shadow.camera.top=240;sun.shadow.camera.bottom=-240;sun.shadow.bias=-.0002;scene.add(sun);
+const mat=(c,r=.88)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+const sand=mat(0xbda77c),dust=mat(0x9f8965),plaster=mat(0xb8a17d),brick=mat(0x987e60),roof=mat(0x655b49),olive=mat(0x4b563b),cloth=mat(0x636b4b),dark=mat(0x30372f),skin=mat(0xb88c6a),metal=mat(0x333a35),glass=mat(0x50636a,.35),gold=mat(0xd9ba69);
+function mesh(geo,m,x=0,y=0,z=0,parent=scene){let o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function box(x,y,z,w,h,d,m,parent=scene){return mesh(new THREE.BoxGeometry(w,h,d),m,x,y,z,parent)}
+let ground=mesh(new THREE.PlaneGeometry(1300,1300),sand);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;
+// Procedural surface texture for the town ground
+function road(x,z,w,d){box(x,.055,z,w,.1,d,mat(0x777467))}
+road(0,0,480,13);road(0,0,13,480);road(-100,70,270,10);road(100,-75,260,10);road(-180,-140,10,280);road(170,130,10,260);
+// Shatt al-Arab water and embankment
+const waterMat=new THREE.MeshStandardMaterial({color:0x476d70,roughness:.24,metalness:.12});
+let river=mesh(new THREE.PlaneGeometry(430,92),waterMat,-230,.12,150);river.rotation.x=-Math.PI/2;river.rotation.z=-.13;
+box(-230,.45,102,440,.8,5,mat(0x81745c));box(-230,.45,198,440,.8,5,mat(0x81745c));
+// bridge crossing the river
+box(-220,1.8,150,52,1.1,100,mat(0x827c6c));for(let x of [-243,-225,-207])box(x,0,150,2,3,100,mat(0x635e52));
+// old Basra inspired architecture: courtyard homes, shaded balconies, mashrabiya screens
+function oldHouse(x,z,w=19,d=15,h=9,style=0){let g=new THREE.Group();box(x,h/2,z,w,h,d,style?brick:plaster,g);box(x,h+.25,z,w+1,.5,d+1,roof,g);
+ for(let f=0;f<Math.floor(w/5);f++){let xx=x-w/2+3+f*5;box(xx,3,z+d/2+.09,2.2,2.6,.16,roof,g);box(xx,6.3,z+d/2+.18,3.2,.25,.35,mat(0x4b4234),g);for(let k=0;k<5;k++)box(xx-1.1+k*.55,5.35,z+d/2+.27,.12,1.6,.12,mat(0x574b39),g)}
+ box(x,1.5,z-d/2-.1,2.5,3,.18,dark,g);box(x+w*.3,2.5,z+d/2+.1,3.6,1.3,.45,roof,g);scene.add(g);return g}
+for(let z=-205;z<=220;z+=58)for(let x=-360;x<=100;x+=58){if(Math.abs(x+180)<60&&Math.abs(z-30)<60)continue;if(Math.random()>.13)oldHouse(x+Math.random()*12,z+Math.random()*10,15+Math.random()*10,13+Math.random()*7,7+Math.random()*5,Math.random()>.5?1:0)}
+// market lane, arcades, stalls
+for(let i=0;i<10;i++){let x=-310+i*17,z=-10;box(x,2,z,13,4,8,brick);box(x,4.2,z,14,.5,9,roof);box(x,1.3,z+4.2,11,2.5,.2,mat(i%2?0x796047:0x68714d));}
+for(let x=-315;x<-145;x+=24){let awning=box(x,4,-23,15,.25,9,mat(x%2?0x8c5d46:0x69704e));awning.rotation.z=.02}
+// date palms with curved fronds
+function palm(x,z,h=8){let trunk=mesh(new THREE.CylinderGeometry(.28,.48,h,9),mat(0x6c5238),x,h/2,z);for(let i=0;i<10;i++){let a=i*Math.PI/5;let f=mesh(new THREE.ConeGeometry(.42,h*.38,6),mat(0x4c603b),x+Math.cos(a)*1.8,h+.1,z+Math.sin(a)*1.8);f.rotation.z=Math.PI/2;f.rotation.y=a}for(let i=0;i<3;i++){let date=mesh(new THREE.SphereGeometry(.25,8,6),mat(0x79512f),x+Math.random()-.5,h-.7,z+Math.random()-.5)}}
+for(let x=-400;x<180;x+=22)for(let z of [95,215,260])palm(x+Math.random()*7,z+Math.random()*8,7+Math.random()*3);
+for(let i=0;i<35;i++)palm(-390+Math.random()*520,-250+Math.random()*500,6+Math.random()*4);
+// military camp at east side
+function campBuilding(x,z,w,d,h){oldHouse(x,z,w,d,h,1)}
+for(let s of [-1,1]){box(185,2.4,s*64,130,4.8,2,plaster);box(250,2.4,0,2,4.8,130,plaster)}
+campBuilding(205,-35,24,17,8);campBuilding(220,35,18,14,6);campBuilding(150,35,17,13,6);
+for(let x of [190,245])for(let z of [-62,62]){box(x,5,z,6,10,6,roof);box(x,10.4,z,8,.8,8,dark)}
+// water tower
+mesh(new THREE.CylinderGeometry(3.2,3.2,5,16),mat(0x777b70),190,13,-50);mesh(new THREE.CylinderGeometry(1.1,1.1,13,12),metal,190,6,-50);
+// soldier rig with articulated limbs and simple walk animation
+function soldier(x,z,leader=false){let root=new THREE.Group();scene.add(root);let torso=mesh(new THREE.CapsuleGeometry(.53,.95,5,10),leader?mat(0x596348):cloth,0,1.9,0,root);let vest=box(0,1.95,.34,1.08,1.05,.28,mat(0x4b503d),root);for(let k=0;k<4;k++)box(-.36+k*.24,2,.51,.16,.25,.08,mat(0x77734e),root);let head=mesh(new THREE.SphereGeometry(.39,16,12),skin,0,2.95,0,root);let helmet=mesh(new THREE.SphereGeometry(.45,16,10,0,Math.PI*2,0,Math.PI/2),olive,0,3.15,0,root);
+mesh(new THREE.SphereGeometry(.075,10,8),skin,-.39,2.9,0,root);mesh(new THREE.SphereGeometry(.075,10,8),skin,.39,2.9,0,root);
+let eyeMat=mat(0x29251f,.45);mesh(new THREE.SphereGeometry(.045,8,8),eyeMat,-.14,3.02,.34,root);mesh(new THREE.SphereGeometry(.045,8,8),eyeMat,.14,3.02,.34,root);
+mesh(new THREE.ConeGeometry(.075,.18,8),skin,0,2.91,.38,root);mesh(new THREE.BoxGeometry(.16,.035,.035),dark,0,2.78,.35,root);
+box(0,1.34,.31,1.08,.17,.18,mat(0x37392d),root);
+for(let s of [-1,1]){box(s*.34,1.95,.53,.24,.34,.12,mat(0x626448),root);box(s*.34,1.57,.34,.28,.26,.15,mat(0x555a42),root);box(s*.29,.22,.18,.42,.3,.68,mat(0x393a32),root)}
+let scarf=mesh(new THREE.TorusGeometry(.34,.1,8,16),mat(0x77704f),0,2.65,0,root);scarf.rotation.x=Math.PI/2;
+let legs=[],arms=[];for(let s of [-1,1]){let hip=new THREE.Group();hip.position.set(s*.28,1.05,0);root.add(hip);mesh(new THREE.CylinderGeometry(.19,.23,.95,10),dark,0,-.48,0,hip);mesh(new THREE.BoxGeometry(.35,.2,.55),dark,0,-.98,.12,hip);legs.push(hip);let shoulder=new THREE.Group();shoulder.position.set(s*.62,2.35,0);root.add(shoulder);mesh(new THREE.CylinderGeometry(.14,.18,.85,10),cloth,0,-.38,0,shoulder);arms.push(shoulder)}
+let pack=box(0,2.05,-.42,.78,.95,.38,mat(0x4b503b),root);return {root,legs,arms,phase:Math.random()*5,leader}}
+let player=soldier(0,35,true);player.root.scale.setScalar(1.03);
+let npcs=[{s:soldier(196,-12,true),name:"الرقيب ناصر",role:"قائد الدورية",path:[[196,-12],[202,-12],[202,-19],[196,-19]],i:0,t:0,line:"أهلاً بك في البصرة. نحتاج منك التأكد من وصول رسالة الاتصال إلى نقطة النهر. ابدأ بالتحدث مع مسؤول الاتصالات."},{s:soldier(211,25),name:"كريم",role:"مسؤول المركبات",path:[[211,25],[217,25],[217,31],[211,31]],i:0,t:0,line:"هذه سيارة الدورية. يمكنك قيادتها للتنقل بين أحياء المدينة. انتبه إلى الطرق الضيقة قرب السوق."},{s:soldier(-205,45),name:"حيدر",role:"فني الاتصالات",path:[[-205,45],[-211,45],[-211,52],[-205,52]],i:0,t:0,line:"وصلت الرسالة. أحسنت. عد إلى الرقيب لتسليم التقرير وإنهاء المهمة."}];
+// vehicles: jeep and tracked armored carrier
+function vehicle(x,z,tank=false){let g=new THREE.Group();let body=box(0,1.25,0,tank?7.4:5.2,tank?1.8:1.35,tank?4:2.8,tank?olive:mat(0x596247),g);if(tank){box(0,2.5,0,3.8,1.1,3,olive,g);box(0,2.55,-3,.48,.48,4.8,metal,g);for(let s of [-1,1]){box(s*2.02,1.05,0,.55,1.35,7,metal,g);for(let k=0;k<5;k++)mesh(new THREE.CylinderGeometry(.42,.42,.35,12),dark,s*2.1,.95,-2.6+k*1.3,g)}}else{box(-1.15,2.25,0,2.4,1.1,2.65,olive,g);box(-1.15,2.35,-1.34,1.5,.7,.1,glass,g);box(-1.15,2.35,1.34,1.5,.7,.1,glass,g);for(let xx of [-1.7,1.7])for(let zz of [-1.55,1.55]){let w=mesh(new THREE.CylinderGeometry(.62,.62,.42,16),metal,xx,.78,zz,g);w.rotation.x=Math.PI/2}box(1.6,2.05,0,1.2,.2,2.6,metal,g)}g.position.set(x,0,z);scene.add(g);return g}
+let vehicles=[{obj:vehicle(226,8,false),name:"سيارة الدورية",type:"jeep"},{obj:vehicle(160,-12,true),name:"ناقلة مدرعة",type:"apc"}];
+// mission objective beacon
+let marker=new THREE.Group();mesh(new THREE.TorusGeometry(2,.13,10,36),gold,0,.2,0,marker).rotation.x=Math.PI/2;mesh(new THREE.CylinderGeometry(.06,.06,10,8),new THREE.MeshBasicMaterial({color:0xffd66e,transparent:true,opacity:.3}),0,5,0,marker);marker.position.set(-205,0,45);scene.add(marker);
+// atmospheric dust motes
+let dustGeo=new THREE.BufferGeometry(),dustPos=[];for(let i=0;i<500;i++)dustPos.push((Math.random()-.5)*700,Math.random()*25,(Math.random()-.5)*700);dustGeo.setAttribute('position',new THREE.Float32BufferAttribute(dustPos,3));let dustCloud=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xd9c49a,size:.22,transparent:true,opacity:.28}));scene.add(dustCloud);
+let yaw=0,pitch=-.12,keys={},run=false,started=false,paused=false,vehicleNow=null,mission=0,ammo=12,reserve=48,cinemaBusy=false;
+const SAVE="iraq1980_v3_save";
+function updateMission(){let names=["الفصل الأول: صباح في البصرة","الفصل الثاني: رسالة النهر","الفصل الثالث: طريق السوق القديم","الفصل الرابع: العودة إلى المعسكر"];let desc=["تحدث مع الرقيب ناصر في ساحة المعسكر.","اتجه إلى نقطة الاتصال قرب شط العرب وتحدث مع حيدر.","قد السيارة إلى السوق القديم وابحث عن نقطة التسليم.","عد إلى الرقيب ناصر لتسليم التقرير."];$("missionName").textContent=names[Math.min(mission,3)]||"اكتملت الحملة";$("missionText").textContent=desc[Math.min(mission,3)]||"يمكنك استكشاف المدينة بحرية."}
+function save(){try{localStorage.setItem(SAVE,JSON.stringify({x:player.root.position.x,z:player.root.position.z,yaw,mission,ammo,reserve}));$("saved").textContent="تم الحفظ"}catch{$("saved").textContent="غير متاح"}}
+function load(){try{let d=JSON.parse(localStorage.getItem(SAVE));if(!d)return false;player.root.position.set(d.x||0,0,d.z||35);yaw=d.yaw||0;mission=d.mission||0;ammo=d.ammo??12;reserve=d.reserve??48;updateMission();$("ammo").textContent=ammo+" / "+reserve;return true}catch{return false}}
+function voice(text){if("speechSynthesis"in window){speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);u.lang="ar-IQ";u.rate=.9;speechSynthesis.speak(u)}}
+function cinematic(lines,done){paused=true;cinemaBusy=true;$("cinema").style.display="flex";let i=0,timer;function next(){if(i>=lines.length){clearTimeout(timer);$("cinema").style.display="none";paused=false;cinemaBusy=false;if(done)done();return}let line=lines[i++];$("dialogue").textContent=line;voice(line);timer=setTimeout(next,3500)}$("nextLine").onclick=()=>{clearTimeout(timer);next()};next()}
+function near(){let best=null,dist=9;for(let n of npcs){let d=player.root.position.distanceTo(n.s.root.position);if(d<dist){dist=d;best={kind:"npc",obj:n}}}for(let v of vehicles){let d=player.root.position.distanceTo(v.obj.position);if(d<dist){dist=d;best={kind:"vehicle",obj:v}}}let md=player.root.position.distanceTo(marker.position);if(md<dist){dist=md;best={kind:"marker"}}return best}
+function interact(){if(!started||paused)return;let n=near();if(!n)return;if(n.kind==="npc"){let who=n.obj;cinematic([who.name+" — "+who.role,who.line],()=>{if(who.name==="الرقيب ناصر"&&mission===0){mission=1;updateMission();save()}else if(who.name==="حيدر"&&mission===1){mission=2;marker.visible=false;updateMission();save()}else if(who.name==="الرقيب ناصر"&&mission===3){mission=4;updateMission();save();cinematic(["اكتملت مهمة اليوم. تستمر الحكاية في فصل جديد قريباً." ])}})}else if(n.kind==="vehicle"){if(!vehicleNow){vehicleNow=n.obj;player.root.visible=false;$("vehicle").textContent=vehicleNow.name;$("state").textContent="تقود المركبة"}else{player.root.visible=true;player.root.position.copy(vehicleNow.obj.position).add(new THREE.Vector3(3,0,2));vehicleNow=null;$("vehicle").textContent="على الأقدام";$("state").textContent="جاهز"}}else if(n.kind==="marker"&&mission===1){cinematic(["وصلت إلى ضفة شط العرب. يبدو أن الطريق إلى نقطة الاتصال آمن.","تحدث مع فني الاتصالات حيدر لتسليم الرسالة."],()=>{marker.visible=false;mission=2;updateMission();save()})}}
+function reload(){let n=Math.min(12-ammo,reserve);ammo+=n;reserve-=n;$("ammo").textContent=ammo+" / "+reserve}
+function fire(){if(!started||paused||vehicleNow)return;if(ammo<=0){$("state").textContent="لا توجد ذخيرة";return}ammo--;$("ammo").textContent=ammo+" / "+reserve;$("state").textContent="إطلاق تدريبي"}
+function pause(){if(!started)return;paused=!paused;$("pause").style.display=paused?"flex":"none";if(paused)save()}
+$("resume").onclick=()=>{paused=false;$("pause").style.display="none"};$("save").onclick=save;$("restart").onclick=()=>{localStorage.removeItem(SAVE);location.reload()};
+document.addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=true;if(e.key==="Shift")run=true;if(e.key.toLowerCase()==="e")interact();if(e.key.toLowerCase()==="f")fire();if(e.key.toLowerCase()==="r")reload();if(e.key==="Escape")pause()});
+document.addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false;if(e.key==="Shift")run=false});
+let dragging=false,lx=0,ly=0;renderer.domElement.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"){dragging=true;lx=e.clientX;ly=e.clientY}});addEventListener("pointerup",()=>dragging=false);addEventListener("pointermove",e=>{if(dragging){yaw-=(e.clientX-lx)*.004;pitch=THREE.MathUtils.clamp(pitch-(e.clientY-ly)*.003,-.6,.32);lx=e.clientX;ly=e.clientY}});
+let joy={x:0,y:0},stick=$("stick"),nub=$("nub"),holding=false;stick.addEventListener("pointerdown",e=>{holding=true;stick.setPointerCapture(e.pointerId);joyMove(e)});stick.addEventListener("pointermove",e=>{if(holding)joyMove(e)});function joyMove(e){let r=stick.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,l=Math.hypot(dx,dy),k=Math.min(35,l);joy={x:dx/(l||1),y:dy/(l||1)};nub.style.transform=`translate(${joy.x*k}px,${joy.y*k}px)`}function joyEnd(){holding=false;joy={x:0,y:0};nub.style.transform=""}stick.addEventListener("pointerup",joyEnd);stick.addEventListener("pointercancel",joyEnd);
+$("fire").onclick=fire;$("use").onclick=interact;$("reload").onclick=reload;$("sprint").addEventListener("pointerdown",()=>run=true);$("sprint").addEventListener("pointerup",()=>run=false);$("sprint").addEventListener("pointercancel",()=>run=false);
+// standard browser Gamepad API support
+function gamepad(){let pads=navigator.getGamepads?.()||[];for(let p of pads){if(!p)continue;let x=p.axes[0]||0,y=p.axes[1]||0;if(Math.abs(x)>.15)joy.x=x;if(Math.abs(y)>.15)joy.y=y;if(p.buttons[0]?.pressed)fire();if(p.buttons[1]?.pressed)interact();if(p.buttons[2]?.pressed)reload();}}
+function cameraFollow(dt){let base=(vehicleNow?vehicleNow.obj.position:player.root.position).clone().add(new THREE.Vector3(0,2.3,0));let dir=new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));camera.position.lerp(base.clone().addScaledVector(dir,-10.5).add(new THREE.Vector3(0,2,0)),Math.min(1,dt*7));camera.lookAt(base)}
+
+// ===== V4: مناطق، مبانٍ داخلية، سجل تاريخي وإعدادات =====
+const V4_SAVE="iraq1980_v4_slots";
+let currentRegion="البصرة",insideBuilding=false,activeInterior=null;
+const regionData=[
+ {name:"البصرة",desc:"شط العرب والأسواق القديمة",x:0,z:35},
+ {name:"الفاو",desc:"منطقة ساحلية جنوبية تمثيلية",x:-470,z:210},
+ {name:"الأهوار – ميسان",desc:"ممرات مائية وقصب وأرض رطبة",x:260,z:-280},
+ {name:"الناصرية – ذي قار",desc:"أطراف المدينة والطرق الريفية",x:360,z:260},
+ {name:"بغداد",desc:"منطقة حضرية تمثيلية",x:470,z:-20},
+ {name:"جبهة الشمال",desc:"مرتفعات وطرق جبلية تمثيلية",x:470,z:360}
+];
+function addRegionLandmark(r,i){
+ const g=new THREE.Group();g.position.set(r.x,0,r.z);scene.add(g);
+ box(0,.18,0,52,.35,42,mat(i%2?0x8f8065:0x9e8b6a),g);
+ for(let k=0;k<4;k++){let x=-17+(k%2)*34,z=-12+Math.floor(k/2)*24;box(x,3,z,12,6,10,plaster,g);box(x,6.2,z,13,.4,11,roof,g);box(x,1.7,z+5.1,2.1,3,.15,dark,g)}
+ for(let k=0;k<5;k++){mesh(new THREE.CylinderGeometry(.22,.35,6,8),mat(0x6b5036),-23+k*11,3,17,g);mesh(new THREE.ConeGeometry(2.3,3,7),mat(0x53623e),-23+k*11,7,17,g)}
+}
+regionData.slice(1).forEach(addRegionLandmark);
+
+const regionDoors=[
+ {name:"بيت عائلة في البصرة",x:-80,z:8},
+ {name:"مكتب الاتصالات",x:-205,z:45},
+ {name:"مبنى السوق القديم",x:-310,z:-10}
+];
+function buildInterior(){
+ const g=new THREE.Group();g.position.set(5000,0,5000);scene.add(g);
+ box(0,-.15,0,18,.3,16,mat(0x8b775b),g);
+ box(0,3.2,-8,18,6.4,.35,plaster,g);box(-9,3.2,0,.35,6.4,16,plaster,g);box(9,3.2,0,.35,6.4,16,plaster,g);
+ box(-4,3.2,8,.35,6.4,16,plaster,g);box(4,3.2,8,.35,6.4,16,plaster,g);
+ box(0,.04,0,8,.08,5,mat(0x704a3c),g);
+ box(-5,.65,-5,4,1.3,1.1,mat(0x553f2e),g);box(-5,1.45,-5,4,.18,1.1,mat(0x786149),g);
+ box(5,.6,-5,3,1.2,1,mat(0x553f2e),g);box(5,1.25,-5,3,.18,1,mat(0x786149),g);
+ box(0,2.4,-7.65,2.6,2.1,.12,mat(0x553f2e),g);box(0,2.4,-7.55,2.2,1.7,.08,glass,g);
+ box(0,5.8,0,.15,.15,.15,gold,g);
+ g.visible=false;return g;
+}
+const interiors=regionDoors.map(d=>({door:d,group:buildInterior()}));
+function enterInterior(i){
+ if(insideBuilding)return;
+ activeInterior=interiors[i];insideBuilding=true;activeInterior.group.visible=true;
+ player.root.position.set(5000,0,5004);player.root.rotation.y=Math.PI;
+ cinematic(["دخلت إلى "+activeInterior.door.name+".","استكشف المكان، ثم اضغط زر التفاعل للخروج إلى الشارع."]);
+}
+function exitInterior(){
+ if(!insideBuilding)return;
+ activeInterior.group.visible=false;insideBuilding=false;
+ player.root.position.set(activeInterior.door.x,0,activeInterior.door.z+5);
+ activeInterior=null;$("place").textContent=currentRegion;
+}
+const originalNear=near;
+near=function(){
+ if(insideBuilding)return {kind:"exit"};
+ let p=player.root.position,best=null,dist=8;
+ regionDoors.forEach((d,i)=>{let v=p.distanceTo(new THREE.Vector3(d.x,0,d.z));if(v<dist){dist=v;best={kind:"door",index:i,name:d.name}}});
+ return best||originalNear();
+};
+const originalInteract=interact;
+interact=function(){
+ if(insideBuilding){exitInterior();return}
+ for(let i=0;i<regionDoors.length;i++){
+  if(player.root.position.distanceTo(new THREE.Vector3(regionDoors[i].x,0,regionDoors[i].z))<8){enterInterior(i);return}
+ }
+ originalInteract();
+};
+function saveV4(){
+ try{
+  let slots=JSON.parse(localStorage.getItem(V4_SAVE)||"{}");
+  slots.slot1={x:player.root.position.x,z:player.root.position.z,yaw,mission,ammo,reserve,region:currentRegion,updated:new Date().toISOString()};
+  localStorage.setItem(V4_SAVE,JSON.stringify(slots));$("saved").textContent="حفظ V4";
+ }catch{$("saved").textContent="تعذر الحفظ"}
+}
+const baseSave=save;save=function(){baseSave();saveV4()};
+const baseLoad=load;load=function(){
+ try{let d=JSON.parse(localStorage.getItem(V4_SAVE)||"{}").slot1;if(d){player.root.position.set(d.x||0,0,d.z||35);yaw=d.yaw||0;mission=d.mission||0;ammo=d.ammo??12;reserve=d.reserve??48;currentRegion=d.region||"البصرة";$("place").textContent=currentRegion;$("ammo").textContent=ammo+" / "+reserve;updateMission();return true}}catch{}
+ return baseLoad();
+};
+function travelTo(r){
+ if(insideBuilding)exitInterior();
+ vehicleNow=null;player.root.visible=true;player.root.position.set(r.x,0,r.z+7);player.root.rotation.y=0;
+ currentRegion=r.name;$("place").textContent=r.name;$("state").textContent="انتقلت إلى "+r.name;
+ $("mapPanel").style.display="none";$("pause").style.display="none";paused=false;
+ cinematic(["منطقة جديدة: "+r.name+".",r.desc+".","هذه منطقة تمثيلية وليست إعادة بناء جغرافية دقيقة."]);save();
+}
+const mapButtons=$("mapButtons");
+regionData.forEach(r=>{let b=document.createElement("button");b.className="btn alt";b.textContent=r.name;b.title=r.desc;b.onclick=()=>travelTo(r);mapButtons.appendChild(b)});
+$("openMap").onclick=()=>{$("pause").style.display="none";$("mapPanel").style.display="flex"};
+$("closeMap").onclick=()=>{$("mapPanel").style.display="none"};
+$("openSettings").onclick=()=>{$("pause").style.display="none";$("settingsPanel").style.display="flex"};
+$("closeSettings").onclick=()=>{$("settingsPanel").style.display="none"};
+function setQuality(q){
+ const cfg={low:[1,false,512,1.05],medium:[1.35,true,1024,1.1],high:[1.7,true,2048,1.14],ultra:[2,true,3072,1.18]}[q];
+ renderer.setPixelRatio(Math.min(devicePixelRatio,cfg[0]));renderer.setSize(innerWidth,innerHeight);
+ renderer.shadowMap.enabled=cfg[1];sun.shadow.mapSize.set(cfg[2],cfg[2]);sun.shadow.map?.dispose();sun.shadow.map=null;renderer.toneMappingExposure=cfg[3];
+ $("qualityInfo").textContent=q+" · كثافة العرض "+Math.round(Math.min(devicePixelRatio,cfg[0])*100)+"%";
+ localStorage.setItem("iraq1980_quality",q);
+}
+document.querySelectorAll(".quality").forEach(b=>b.onclick=()=>setQuality(b.dataset.quality));
+$("fov").oninput=e=>{camera.fov=Number(e.target.value);camera.updateProjectionMatrix()};
+try{setQuality(localStorage.getItem("iraq1980_quality")||"medium")}catch{}
+document.addEventListener("keydown",e=>{if(e.key.toLowerCase()==="m"&&started&&!paused){$("pause").style.display="flex";paused=true}});
+const historyData=[
+ ["1980","اندلاع الحرب وتوتر الحدود ومحيط شط العرب","فصل تمهيدي: نقل رسائل ومساعدة مدنيين."],
+ ["1982","معارك خوزستان والانسحاب العراقي من معظم الأراضي الإيرانية","فصل إنساني: إجلاء عائلات ومساندة الإغاثة."],
+ ["1984","اشتداد القتال جنوباً ومعركة جزر مجنون","فصل مدني: البحث عن مفقودين وإيصال مؤن."],
+ ["1986","معركة الفاو وتغير خطوط السيطرة في الجنوب","فصل نجاة: الوصول إلى نقطة طبية."],
+ ["1987","معارك محيط البصرة، ومنها كربلاء 5","فصل حماية: إخلاء حي مدني."],
+ ["1988","استعادة الفاو ومجنون وتوقف الحرب في آب","الخاتمة: العودة إلى البصرة ومشهد الهدنة."]
+];
+const historyPanel=document.createElement("div");historyPanel.className="overlayPanel";historyPanel.id="historyPanel";
+historyPanel.innerHTML='<div class="menu"><h2>سجل الحملة التاريخي</h2><p>محطات رئيسية مختارة، وليست قائمة بكل الاشتباكات أو إعادة بناء تكتيكية.</p><div id="historyRows"></div><button class="btn alt" id="closeHistory">إغلاق</button></div>';document.body.appendChild(historyPanel);
+historyData.forEach(c=>{let p=document.createElement("p");p.innerHTML="<b style='color:#d8bd7a'>"+c[0]+"</b> — "+c[1]+"<br><small>"+c[2]+"</small>";$("historyRows").appendChild(p)});
+$("closeHistory").onclick=()=>historyPanel.style.display="none";
+let historyBtn=document.createElement("button");historyBtn.className="btn alt";historyBtn.textContent="السجل التاريخي";historyBtn.onclick=()=>{historyPanel.style.display="flex";paused=true};document.querySelector("#pause .menu").appendChild(historyBtn);
+document.addEventListener("keydown",e=>{if(e.key.toLowerCase()==="h"&&started){historyPanel.style.display="flex";paused=true}});
+
+const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);if(started&&!paused){gamepad();let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joy.y,side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x;let fw=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw)),rt=new THREE.Vector3(fw.z,0,-fw.x),move=fw.multiplyScalar(f).add(rt.multiplyScalar(side));let moving=move.length()>.08;if(moving){move.normalize();let speed=run?9:4.8;if(vehicleNow){speed=vehicleNow.type==="apc"?10:15;vehicleNow.velocity=THREE.MathUtils.damp(vehicleNow.velocity||0,speed,2.4,dt);vehicleNow.obj.position.addScaledVector(move,dt*vehicleNow.velocity);vehicleNow.obj.rotation.y=Math.atan2(move.x,move.z);player.root.position.copy(vehicleNow.obj.position)}else{player.root.position.addScaledVector(move,dt*speed);player.root.rotation.y=Math.atan2(move.x,move.z);player.phase+=dt*(run?12:7);player.legs[0].rotation.x=Math.sin(player.phase)*.65;player.legs[1].rotation.x=-Math.sin(player.phase)*.65;player.arms[0].rotation.x=-Math.sin(player.phase)*.35;player.arms[1].rotation.x=Math.sin(player.phase)*.35}}else{player.legs.forEach(l=>l.rotation.x*=.8);player.arms.forEach(a=>a.rotation.x*=.8)}
+if(vehicleNow&&!moving)vehicleNow.velocity=THREE.MathUtils.damp(vehicleNow.velocity||0,0,3.5,dt);for(let n of npcs){n.t+=dt;if(n.t>3){n.t=0;n.i=(n.i+1)%n.path.length}let dest=new THREE.Vector3(n.path[n.i][0],0,n.path[n.i][1]),d=dest.sub(n.s.root.position);if(d.length()>.5){d.normalize();n.s.root.position.addScaledVector(d,dt*1.05);n.s.root.rotation.y=Math.atan2(d.x,d.z);n.s.phase+=dt*5;n.s.legs[0].rotation.x=Math.sin(n.s.phase)*.4;n.s.legs[1].rotation.x=-Math.sin(n.s.phase)*.4}}
+let n=near();$("toast").textContent=n?(n.kind==="npc"?"E · تحدث مع "+n.obj.name:n.kind==="vehicle"?"E · "+(vehicleNow?"اخرج من المركبة":"قد "+n.obj.name):"E · تفقد نقطة الاتصال"):"";let p=player.root.position;$("place").textContent=p.x<100&&p.x>-380&&p.z<250&&p.z>-230?"أحياء البصرة القديمة":p.x>130?"المعسكر العسكري":"ضفة شط العرب";cameraFollow(dt);if(Math.random()<.002)save()}dustCloud.rotation.y+=dt*.012;renderer.render(scene,camera)}
+camera.position.set(0,8,48);camera.lookAt(0,2,35);animate();
+function start(continuing){if(continuing)load();started=true;$("intro").style.display="none";updateMission();cinematic(["البصرة — خريف عام 1980.","تستيقظ المدينة على يوم حار. حركة الأسواق مستمرة، والنخيل يطل على شط العرب.","في المعسكر، ينتظرك الرقيب ناصر ليشرح أولى مهامك.","هذه حكاية جندي عراقي خيالية تستعرض أثر الحرب على الناس والمدن، وتنتقل بين مناطق عراقية مختلفة." ])}
+$("newGame").onclick=()=>{localStorage.removeItem(SAVE);mission=0;player.root.position.set(0,0,35);start(false)};$("continue").onclick=()=>start(true);
+addEventListener("beforeunload",save);addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script></body></html>
